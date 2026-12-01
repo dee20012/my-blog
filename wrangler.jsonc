@@ -1,0 +1,21 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"compatibility_date": "2026-11-23",
+	"compatibility_flags": ["global_fetch_strictly_public"],
+	"name": "my-blog",
+	"main": "@astrojs/cloudflare/entrypoints/server",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS"
+	},
+	"observability": {
+		"enabled": true
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "deli-blog-db",
+			"database_id": "1adb0ac7-c02f-4344-9b1a-f4c078560e93"
+		}
+	]
+}

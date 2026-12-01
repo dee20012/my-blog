@@ -1,0 +1,170 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE } from '../consts';
+import {
+  isAdmin,
+  verifyAdminPassword,
+  setAdminCookie,
+  clearAdminCookie,
+} from '../lib/auth';
+
+export const prerender = false;
+
+let message = '';
+let isError = false;
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const action = String(formData.get('action') ?? 'login');
+
+  if (action === 'logout') {
+    clearAdminCookie(Astro.cookies);
+    message = 'ログアウトしました（ゲスト表示に戻りました）。';
+  } else {
+    const password = String(formData.get('password') ?? '');
+    if (verifyAdminPassword(password)) {
+      await setAdminCookie(Astro.cookies);
+      return Astro.redirect('/todo');
+    } else {
+      isError = true;
+      message = 'パスワードが違います。ゲストとして見る場合は下のボタンからそのままお進みください。';
+    }
+  }
+}
+
+const loggedIn = await isAdmin(Astro.cookies);
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <BaseHead title={`ログイン / ゲスト閲覧 | ${SITE_TITLE}`} description="管理者ログイン・ゲスト閲覧選択ページ" />
+    <style>
+      .auth-box {
+        max-width: 460px;
+        margin: 2.5rem auto;
+        padding: 1.75rem;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        background: #fff;
+      }
+      .auth-box h1 {
+        margin-top: 0;
+        font-size: 1.5rem;
+      }
+      .section-block {
+        margin-bottom: 1.5rem;
+      }
+      .auth-box label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: bold;
+      }
+      .auth-box input[type='password'] {
+        width: 100%;
+        padding: 0.65rem;
+        font-size: 1rem;
+        border: 1px solid #bbb;
+        border-radius: 6px;
+        box-sizing: border-box;
+        margin-bottom: 1rem;
+      }
+      .btn {
+        display: inline-block;
+        width: 100%;
+        text-align: center;
+        padding: 0.7rem 1.2rem;
+        font-size: 1rem;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        text-decoration: none;
+        box-sizing: border-box;
+      }
+      .btn-primary {
+        background: #2337ff;
+        color: #fff;
+      }
+      .btn-guest {
+        background: #f1f5f9;
+        color: #1e293b;
+        border: 1px solid #cbd5e1;
+        font-weight: bold;
+      }
+      .btn-guest:hover {
+        background: #e2e8f0;
+      }
+      .btn-logout {
+        background: #666;
+        color: #fff;
+        margin-top: 0.75rem;
+      }
+      .divider {
+        border: none;
+        border-top: 1px solid #e2e8f0;
+        margin: 1.5rem 0;
+      }
+      .hint-text {
+        font-size: 0.9rem;
+        color: #555;
+        margin-bottom: 0.75rem;
+      }
+      .msg-ok {
+        color: #0a7a28;
+        margin-bottom: 1rem;
+      }
+      .msg-err {
+        color: #c62828;
+        margin-bottom: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <Header />
+    <main>
+      <div class="auth-box">
+        <h1>アクセス方法の選択</h1>
+
+        {message && <p class={isError ? 'msg-err' : 'msg-ok'}>{message}</p>}
+
+        <div class="section-block">
+          <p class="hint-text">
+            パスワードをお持ちでない方（ゲスト）は、ログインなしで閲覧・いいね・コメントが可能です。
+          </p>
+          <a href="/todo" class="btn btn-guest">ログインせずにゲストとして閲覧する</a>
+        </div>
+
+        <hr class="divider" />
+
+        {loggedIn ? (
+          <div class="section-block">
+            <p>現在、<strong>管理者（A）</strong>としてログイン中です。</p>
+            <a href="/todo" class="btn btn-primary">やりたいことリストへ進む</a>
+            <form method="POST">
+              <input type="hidden" name="action" value="logout" />
+              <button type="submit" class="btn btn-logout">ログアウトしてゲストに戻る</button>
+            </form>
+          </div>
+        ) : (
+          <div class="section-block">
+            <form method="POST">
+              <label for="password">管理者（A）パスワード</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                placeholder="管理者のみ入力"
+                required
+                autocomplete="current-password"
+              />
+              <button type="submit" class="btn btn-primary">管理者としてログイン</button>
+            </form>
+          </div>
+        )}
+      </div>
+    </main>
+    <Footer />
+  </body>
+</html>
