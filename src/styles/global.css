@@ -139,3 +139,89 @@ hr {
 	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
 	white-space: nowrap;
 }
+/* ===== スマホ・パソコン共通のレスポンシブ調整 ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img,
+iframe {
+  max-width: 100%;
+}
+
+/* 画面幅が 640px 以下（スマホ画面）のときの調整 */
+@media (max-width: 640px) {
+  .page-wrap,
+  .home-wrap {
+    margin: 1rem auto !important;
+    padding: 0 0.75rem !important;
+  }
+
+  /* ヘッダーのメニューをスマホで押しやすく整理 */
+  .header-inner {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0.6rem !important;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 0.4rem !important;
+  }
+
+  .nav-links a {
+    font-size: 0.85rem !important;
+    padding: 0.4rem 0.6rem !important;
+  }
+
+  /* 権限バーを縦並びにして見やすくする */
+  .role-bar {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0.4rem;
+    font-size: 0.88rem !important;
+  }
+
+  /* 入力フォームや編集フォームをスマホで縦並び・幅いっぱいにする */
+  .add-form,
+  .edit-form,
+  .comment-form-row {
+    flex-direction: column !important;
+  }
+
+  .add-form input[type='text'],
+  .edit-form input[type='text'],
+  .comment-form-row input[type='text'],
+  .add-form button,
+  .edit-form button,
+  .comment-form-row button {
+    width: 100% !important;
+  }
+
+  /* iOS（iPhone）で入力欄をタップしたときに勝手にズームされるのを防ぐ */
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  /* 見出しやカードの余白をスマホ向けにコンパクト化 */
+  h1 {
+    font-size: 1.45rem !important;
+  }
+
+  .section-box,
+  .diary-card,
+  .day-card,
+  .hero-box {
+    padding: 1rem !important;
+  }
+}
