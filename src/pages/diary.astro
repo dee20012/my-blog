@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import { SITE_TITLE } from '../consts';
 import { isAdmin } from '../lib/auth';
 import { getDB } from '../lib/db';
-import { normalizeYouTubeLink } from '../lib/youtube';
+import { getNowJstDateTimeString, formatDateTimeWithDay } from '../lib/date';
 import {
   addLike,
   addComment,
@@ -20,7 +20,6 @@ interface DiaryItem {
   id: number;
   title: string;
   content: string;
-  youtube_url: string;
   likes: number;
   created_at: string;
   updated_at: string;
@@ -32,18 +31,12 @@ const db = getDB();
 let errorMsg = '';
 let infoMsg = '';
 
-function getNowJstText(): string {
-  const jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
-  return jst.toISOString().replace('T', ' ').slice(0, 19);
-}
-
 if (!db) {
   errorMsg = 'データベース（D1）に接続できません。';
 } else if (Astro.request.method === 'POST') {
   const formData = await Astro.request.formData();
   const action = String(formData.get('action') ?? '');
 
-  // ゲスト（G）・管理者（A）どちらもできる操作
   if (action === 'like') {
     const id = Number(formData.get('id'));
     await addLike(db, 'diary', id);
@@ -69,19 +62,16 @@ if (!db) {
   } else if (action === 'create') {
     const title = String(formData.get('title') ?? '').trim();
     const content = String(formData.get('content') ?? '').trim();
-    const youtubeUrl = String(formData.get('youtube_url') ?? '').trim();
-    const nowText = getNowJstText();
+    const nowText = getNowJstDateTimeString();
 
     if (!title || !content) {
       errorMsg = 'タイトルと本文を入力してください。';
-    } else if (youtubeUrl && !normalizeYouTubeLink(youtubeUrl).isValid) {
-      errorMsg = 'YouTube のURL形式が正しくありません。空欄にするか、有効なURLを入力してください。';
     } else {
       await db
         .prepare(
           'INSERT INTO diaries (title, content, youtube_url, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'
         )
-        .bind(title, content, youtubeUrl, nowText, nowText)
+        .bind(title, content, '', nowText, nowText)
         .run();
       infoMsg = '日記を投稿しました。';
     }
@@ -89,19 +79,14 @@ if (!db) {
     const id = Number(formData.get('id'));
     const title = String(formData.get('title') ?? '').trim();
     const content = String(formData.get('content') ?? '').trim();
-    const youtubeUrl = String(formData.get('youtube_url') ?? '').trim();
-    const nowText = getNowJstText();
+    const nowText = getNowJstDateTimeString();
 
     if (!Number.isInteger(id) || id <= 0 || !title || !content) {
       errorMsg = '編集するタイトルと本文を入力してください。';
-    } else if (youtubeUrl && !normalizeYouTubeLink(youtubeUrl).isValid) {
-      errorMsg = 'YouTube のURL形式が正しくありません。空欄にするか、有効なURLを入力してください。';
     } else {
       await db
-        .prepare(
-          'UPDATE diaries SET title = ?, content = ?, youtube_url = ?, updated_at = ? WHERE id = ?'
-        )
-        .bind(title, content, youtubeUrl, nowText, id)
+        .prepare('UPDATE diaries SET title = ?, content = ?, updated_at = ? WHERE id = ?')
+        .bind(title, content, nowText, id)
         .run();
       infoMsg = '日記を更新し、編集日時を記録しました。';
     }
@@ -124,7 +109,7 @@ let commentsMap: Record<number, CommentItem[]> = {};
 if (db) {
   const res = await db
     .prepare(
-      'SELECT id, title, content, youtube_url, likes, created_at, updated_at FROM diaries ORDER BY id DESC LIMIT 50'
+      'SELECT id, title, content, likes, created_at, updated_at FROM diaries ORDER BY id DESC LIMIT 50'
     )
     .all<DiaryItem>();
   diaries = res.results ?? [];
@@ -135,7 +120,7 @@ if (db) {
 <!doctype html>
 <html lang="ja">
   <head>
-    <BaseHead title={`日記 | ${SITE_TITLE}`} description="日々の日記とYouTubeリンク" />
+    <BaseHead title={`日記 | ${SITE_TITLE}`} description="日々の日記" />
     <style>
       .page-wrap {
         max-width: 820px;
@@ -243,29 +228,6 @@ if (db) {
         white-space: pre-wrap;
         line-height: 1.75;
         margin-bottom: 1rem;
-      }
-      .yt-box {
-        position: relative;
-        width: 100%;
-        padding-top: 56.25%;
-        border-radius: 10px;
-        overflow: hidden;
-        background: #000;
-        margin-bottom: 1rem;
-      }
-      .yt-box iframe {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        border: 0;
-      }
-      .yt-channel-card {
-        margin-bottom: 1rem;
-        padding: 0.75rem 1rem;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        background: #f8fafc;
       }
       .reaction-bar {
         display: flex;
@@ -381,15 +343,6 @@ if (db) {
                 required
               ></textarea>
             </div>
-            <div class="form-field">
-              <label for="d-yt">YouTubeリンク（任意・チャンネルURLや動画URL）</label>
-              <input
-                id="d-yt"
-                type="url"
-                name="youtube_url"
-                placeholder="https://www.youtube.com/@... または https://www.youtube.com/watch?v=..."
-              />
-            </div>
             <button type="submit" class="btn btn-primary">日記を投稿する</button>
           </form>
         </section>
@@ -400,7 +353,6 @@ if (db) {
       ) : (
         <ul class="diary-list">
           {diaries.map((d) => {
-            const ytInfo = normalizeYouTubeLink(d.youtube_url ?? '');
             const edited = d.updated_at && d.updated_at !== d.created_at;
             const diaryComments = commentsMap[d.id] ?? [];
 
@@ -410,8 +362,8 @@ if (db) {
                   <div>
                     <h2 class="diary-title">{d.title}</h2>
                     <div class="diary-meta">
-                      投稿日時: {d.created_at}
-                      {edited && ` ／ 編集日時: ${d.updated_at}`}
+                      投稿日時: {formatDateTimeWithDay(d.created_at)}
+                      {edited && ` ／ 編集日時: ${formatDateTimeWithDay(d.updated_at)}`}
                     </div>
                   </div>
                   {admin && (
@@ -424,26 +376,6 @@ if (db) {
                 </div>
 
                 <div class="diary-body">{d.content}</div>
-
-                {ytInfo.videoId && (
-                  <div class="yt-box">
-                    <iframe
-                      src={`https://www.youtube.com/embed/${ytInfo.videoId}`}
-                      title={d.title}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowfullscreen
-                    ></iframe>
-                  </div>
-                )}
-
-                {ytInfo.channelUrl && (
-                  <div class="yt-channel-card">
-                    <span>YouTubeチャンネル：</span>
-                    <a href={ytInfo.channelUrl} target="_blank" rel="noopener noreferrer">
-                      {ytInfo.channelUrl}
-                    </a>
-                  </div>
-                )}
 
                 <div class="reaction-bar">
                   <form method="POST" style="display:inline;">
@@ -465,7 +397,8 @@ if (db) {
                         <li class="comment-item">
                           <div class="comment-head">
                             <span>
-                              <strong>{c.author_name}</strong>（{c.author_role}）・{c.created_at}
+                              <strong>{c.author_name}</strong>（{c.author_role}）・
+                              {formatDateTimeWithDay(c.created_at)}
                             </span>
                             {admin && (
                               <form method="POST" style="display:inline;">
@@ -519,10 +452,6 @@ if (db) {
                       <div class="form-field">
                         <label>本文</label>
                         <textarea name="content" rows="4" required>{d.content}</textarea>
-                      </div>
-                      <div class="form-field">
-                        <label>YouTubeリンク（任意・チャンネルURLや動画URL）</label>
-                        <input type="url" name="youtube_url" value={d.youtube_url ?? ''} />
                       </div>
                       <button type="submit" class="btn btn-secondary">編集を保存</button>
                     </form>

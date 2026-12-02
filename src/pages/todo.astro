@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import { SITE_TITLE } from '../consts';
 import { isAdmin } from '../lib/auth';
 import { getDB } from '../lib/db';
+import { getNowJstDateTimeString, formatDateTimeWithDay } from '../lib/date';
 
 export const prerender = false;
 
@@ -15,8 +16,8 @@ interface TodoItem {
   created_at: string;
 }
 
-const admin = await isAdmin(Astro.cookies, Astro.locals);
-const db = getDB(Astro.locals);
+const admin = await isAdmin(Astro.cookies);
+const db = getDB();
 
 let errorMsg = '';
 let infoMsg = '';
@@ -35,9 +36,10 @@ if (!db) {
       if (!content) {
         errorMsg = 'やりたいことを入力してください。';
       } else {
+        const nowText = getNowJstDateTimeString();
         await db
-          .prepare('INSERT INTO todos (content, is_done) VALUES (?, 0)')
-          .bind(content)
+          .prepare('INSERT INTO todos (content, is_done, created_at) VALUES (?, 0, ?)')
+          .bind(content, nowText)
           .run();
         infoMsg = 'やりたいことを追加しました。';
       }
@@ -165,8 +167,8 @@ if (db) {
         color: #888;
       }
       .todo-meta {
-        font-size: 0.8rem;
-        color: #666;
+        font-size: 0.82rem;
+        color: #64748b;
         margin-top: 0.25rem;
       }
       .todo-actions {
@@ -238,7 +240,7 @@ if (db) {
                     {item.is_done === 1 ? '✅ ' : '⬜ '}
                     {item.content}
                   </span>
-                  <div class="todo-meta">登録日時: {item.created_at}</div>
+                  <div class="todo-meta">登録日時: {formatDateTimeWithDay(item.created_at)}</div>
                 </div>
 
                 {admin && (
