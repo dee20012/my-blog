@@ -76,7 +76,7 @@ const admin = await isAdmin(Astro.cookies);
     <main class="home-wrap">
       <section class="hero-box">
         <div class="status-pill">
-          現在の状態：{admin ? '管理者（A）としてログイン中' : 'ゲスト（G）として閲覧中'}
+          現在の状態：{admin ? '管理者としてログイン中' : 'ゲストとして閲覧中'}
         </div>
         <h1>{SITE_TITLE}</h1>
         <p>{SITE_DESCRIPTION}</p>
@@ -88,7 +88,7 @@ const admin = await isAdmin(Astro.cookies);
       <section class="card-grid">
         <a href="/todo" class="nav-card">
           <h2>やりたいことリスト</h2>
-          <p>やりたいことの追加・完了チェック・編集・削除ができます。</p>
+          <p>やりたいことのチェックができます。</p>
         </a>
 
         <a href="/health" class="nav-card">
@@ -98,7 +98,7 @@ const admin = await isAdmin(Astro.cookies);
 
         <a href="/diary" class="nav-card">
           <h2>日記</h2>
-          <p>日々の日記やYouTubeリンクを閲覧し、いいね・コメントができます。</p>
+          <p>日々の日記を閲覧し、いいね・コメントができます。</p>
         </a>
       </section>
     </main>

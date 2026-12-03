@@ -140,7 +140,7 @@ const loggedIn = await isAdmin(Astro.cookies);
 
         {loggedIn ? (
           <div class="section-block">
-            <p>現在、<strong>管理者（A）</strong>としてログイン中です。</p>
+            <p>現在、<strong>管理者</strong>としてログイン中です。</p>
             <a href="/todo" class="btn btn-primary">やりたいことリストへ進む</a>
             <form method="POST">
               <input type="hidden" name="action" value="logout" />
@@ -150,7 +150,7 @@ const loggedIn = await isAdmin(Astro.cookies);
         ) : (
           <div class="section-block">
             <form method="POST">
-              <label for="password">管理者（A）パスワード</label>
+              <label for="password">管理者パスワード</label>
               <input
                 id="password"
                 name="password"

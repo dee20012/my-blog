@@ -58,7 +58,7 @@ if (!db) {
       errorMsg = result.error ?? 'コメントの投稿に失敗しました。';
     }
   } else if (!admin) {
-    errorMsg = '日記の作成・編集・削除およびコメント削除は管理者（A）のみ行えます。';
+    errorMsg = '日記の作成・編集・削除およびコメント削除は管理者のみ行えます。';
   } else if (action === 'create') {
     const title = String(formData.get('title') ?? '').trim();
     const content = String(formData.get('content') ?? '').trim();
@@ -310,9 +310,9 @@ if (db) {
       <div class="role-bar">
         <span>
           現在の権限：
-          {admin ? <strong>管理者（A）</strong> : <strong>ゲスト（G / 閲覧・いいね・コメント可）</strong>}
+          {admin ? <strong>管理者</strong> : <strong>ゲスト</strong>}
         </span>
-        <a href="/login">{admin ? 'ログイン状態・ログアウト' : '管理者（A）ログイン'}</a>
+        <a href="/login">{admin ? 'ログイン状態・ログアウト' : '管理者 ログイン'}</a>
       </div>
 
       {errorMsg && <p class="msg-err">{errorMsg}</p>}
@@ -389,7 +389,7 @@ if (db) {
                 </div>
 
                 <div class="comment-box">
-                  <h3>コメント（A・G 投稿可）</h3>
+                  <h3>コメント</h3>
 
                   {diaryComments.length > 0 && (
                     <ul class="comment-list">
@@ -421,7 +421,7 @@ if (db) {
                       <input
                         type="text"
                         name="author_name"
-                        placeholder={admin ? '管理者（A）' : '名前（未入力ならゲスト）'}
+                        placeholder={admin ? '管理者' : '名前（未入力ならゲスト）'}
                         maxlength="30"
                       />
                       <input

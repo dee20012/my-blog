@@ -49,7 +49,7 @@ if (!db) {
   const formData = await Astro.request.formData();
   const action = String(formData.get('action') ?? '');
 
-  // ゲスト（G）・管理者（A）どちらもできる操作
+  // ゲスト・管理者どちらもできる操作
   if (action === 'like_meal') {
     const id = Number(formData.get('id'));
     await addLike(db, 'meal', id);
@@ -71,7 +71,7 @@ if (!db) {
       errorMsg = result.error ?? 'コメントの投稿に失敗しました。';
     }
   } else if (!admin) {
-    errorMsg = '記録・編集・削除は管理者（A）のみ行えます。';
+    errorMsg = '記録・編集・削除は管理者のみ行えます。';
   } else if (action === 'add_weight') {
     const recordDate = String(formData.get('record_date') ?? '').trim();
     const weightVal = Number(formData.get('weight_kg'));
@@ -367,9 +367,9 @@ if (db) {
       <div class="role-bar">
         <span>
           現在の権限：
-          {admin ? <strong>管理者（A）</strong> : <strong>ゲスト（G / 閲覧・いいね・コメント可）</strong>}
+          {admin ? <strong>管理者</strong> : <strong>ゲスト</strong>}
         </span>
-        <a href="/login">{admin ? 'ログイン状態・ログアウト' : '管理者（A）ログイン'}</a>
+        <a href="/login">{admin ? 'ログイン状態・ログアウト' : '管理者 ログイン'}</a>
       </div>
 
       {errorMsg && <p class="msg-err">{errorMsg}</p>}
@@ -462,7 +462,7 @@ if (db) {
                 id="m-food"
                 name="food_text"
                 rows="2"
-                placeholder="例：白米、味噌汁、焼き鮭"
+                placeholder="例：白米、味噌汁"
                 required
               ></textarea>
             </div>
@@ -506,7 +506,7 @@ if (db) {
                   </div>
 
                   <div class="comment-box">
-                    <h3>コメント（A・G 投稿可）</h3>
+                    <h3>コメント</h3>
 
                     {mealComments.length > 0 && (
                       <ul class="comment-list">
@@ -537,7 +537,7 @@ if (db) {
                         <input
                           type="text"
                           name="author_name"
-                          placeholder={admin ? '管理者（A）' : '名前（未入力ならゲスト）'}
+                          placeholder={admin ? '管理者' : '名前（未入力ならゲスト）'}
                           maxlength="30"
                         />
                         <input

@@ -26,7 +26,7 @@ if (!db) {
   errorMsg = 'データベース（D1）に接続できません。wrangler.jsonc の設定を確認してください。';
 } else if (Astro.request.method === 'POST') {
   if (!admin) {
-    errorMsg = '書き込み・編集・削除は管理者（A）のみ行えます。';
+    errorMsg = '書き込み・編集・削除は管理者のみ行えます。';
   } else {
     const formData = await Astro.request.formData();
     const action = String(formData.get('action') ?? '');
@@ -207,9 +207,9 @@ if (db) {
       <div class="role-bar">
         <span>
           現在の権限：
-          {admin ? <strong>管理者（A）</strong> : <strong>ゲスト（G / 閲覧のみ）</strong>}
+          {admin ? <strong>管理者</strong> : <strong>ゲスト（閲覧のみ）</strong>}
         </span>
-        <a href="/login">{admin ? 'ログイン状態・ログアウト' : '管理者（A）ログイン'}</a>
+        <a href="/login">{admin ? 'ログイン状態・ログアウト' : '管理者ログイン'}</a>
       </div>
 
       {errorMsg && <p class="msg-err">{errorMsg}</p>}
@@ -221,7 +221,7 @@ if (db) {
           <input
             type="text"
             name="content"
-            placeholder="やりたいことを入力（例：3Dキャラの顔を動かすテストをする）"
+            placeholder="やりたいことを入力"
             required
           />
           <button type="submit" class="btn btn-primary">追加</button>
