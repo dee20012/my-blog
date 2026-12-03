@@ -88,17 +88,22 @@ const admin = await isAdmin(Astro.cookies);
       <section class="card-grid">
         <a href="/todo" class="nav-card">
           <h2>やりたいことリスト</h2>
-          <p>やりたいことのチェックができます。</p>
+          <p>やりたいことの追加・完了チェック・編集・削除ができます。</p>
         </a>
 
         <a href="/health" class="nav-card">
           <h2>ご飯・体重ログ</h2>
-          <p>その日の体重メモと、朝・昼・夜の食事記録を見られます。</p>
+          <p>その日の体重メモと、朝・昼・夜の食事記録を日ごとに見られます。</p>
         </a>
 
         <a href="/diary" class="nav-card">
           <h2>日記</h2>
-          <p>日々の日記を閲覧し、いいね・コメントができます。</p>
+          <p>日々の日記を閲覧し、いいねやコメントができます。</p>
+        </a>
+
+        <a href="/contact" class="nav-card">
+          <h2>連絡</h2>
+          <p>管理者へ個別のメッセージを送れます（他ゲストには非公開）。</p>
         </a>
       </section>
     </main>
